@@ -1,0 +1,16 @@
+ceylon.ast 1.2.1
+
+Changes from the previous version (1.2.0):
+
+- When adding conditional, let, and object expressions for 1.2.0,
+  I did not realize that they could also appear within operations:
+  
+  > The expression ... is parsed with precedence just higher than the `||` operator,
+  > and just lower than the `then` and `else` operators, that is,
+  > between the layers 3 and 4 defined in §6.8.1 Operator precedence.
+  
+  To rectify this, a new precedence alias `StructureExpression` has been inserted
+  between `ThenElseExpression` and `DisjoiningExpression`.
+  This also required that `BinaryOperation` and `Operation` were slightly relaxed,
+  now allowing any `Expression` as children rather than just `ValueExpression`s.
+  See #104.
