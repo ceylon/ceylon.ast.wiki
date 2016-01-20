@@ -2,6 +2,13 @@ ceylon.ast 1.2.1
 
 Changes from the previous version (1.2.0):
 
+- Support for value constructors, forgotten in 1.2.0, was added.
+  The node type previously called `ConstructorDefinition` was renamed to `CallableConstructorDefinition`
+  (and its `ceylon.ast.create` function accordingly),
+  and a new type `ValueConstructorDefinition` (including a `ceylon.ast.create` function),
+  as well as a new supertype `ConstructorDefinition`, were added.
+  See #102.
+
 - When adding conditional, let, and object expressions for 1.2.0,
   I did not realize that they could also appear within operations:
   
