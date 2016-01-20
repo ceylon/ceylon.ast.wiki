@@ -15,6 +15,17 @@ Changes from the previous version (1.2.0):
   now allowing any `Expression` as children rather than just `ValueExpression`s.
   See #104.
 
+- `switch` cases can contain certain expressions that, grammatically, are qualified expressions:
+  
+      switch (thing)
+      case (package.someObject) {}
+      case (SomeClass.valueConstructor) {}
+  
+  This was not previously supported in `ceylon.ast`;
+  to fix this, a `MatchCase` may now also contain `QualifiedExpression`s.
+  See #103.
+
+
 - There are now two sets of methods to access a node’s additional information:
   `get`, `put`, and `remove` offer more type information,
   while `getObject`, `set`, and `delete` can be slightly faster.
