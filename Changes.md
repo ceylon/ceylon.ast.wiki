@@ -14,3 +14,13 @@ Changes from the previous version (1.2.0):
   This also required that `BinaryOperation` and `Operation` were slightly relaxed,
   now allowing any `Expression` as children rather than just `ValueExpression`s.
   See #104.
+
+- There are now two sets of methods to access a node’s additional information:
+  `get`, `put`, and `remove` offer more type information,
+  while `getObject`, `set`, and `delete` can be slightly faster.
+  (`set` already existed; `getObject` and `delete` are new.)
+  For those that use additional information *very* extensively
+  and absolutely need it to perform the best possible,
+  there is also a new, untyped field `data` that can be directly set or gotten.
+  Don’t use it.
+  See #108.
