@@ -42,3 +42,9 @@ Changes from the previous version (1.2.0):
   there is also a new, untyped field `data` that can be directly set or gotten.
   Don’t use it.
   See #108.
+
+- `Visitor` no longer satisfies `WideningTransformer<Anything>`;
+  instead, it’s an independent, unparameterized interface.
+  This was done for performance reason.
+  This should have no effect on your code, unless you actually utilized this (mostly theoretical) connection.
+  See #109.
