@@ -48,3 +48,6 @@ Changes from the previous version (1.2.0):
   This was done for performance reason.
   This should have no effect on your code, unless you actually utilized this (mostly theoretical) connection.
   See #109.
+
+- Various bugfixes and minor changes.
+  See #105, #106, #107, #110.
