@@ -13,3 +13,5 @@ Changes from the previous version (1.2.2):
 - New build targets `test-tap`, `test-jvm-tap` and `test-js-tap` can be
   used to obtain Test Anything Protocol reports for the tests
   (written to files `test-jvm.tap` and `test-js.tap`).
+- The size of the `ceylon.ast.redhat` CAR file has been drastically reduced.
+  See a2fd9d8.
