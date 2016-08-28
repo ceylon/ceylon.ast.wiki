@@ -17,5 +17,9 @@ Changes from the previous version (1.2.2):
 - New build targets `test-tap`, `test-jvm-tap` and `test-js-tap` can be
   used to obtain Test Anything Protocol reports for the tests
   (written to files `test-jvm.tap` and `test-js.tap`).
+- The RedHat AST gained a new node type `ParExpression` for grouped expressions
+  (instead of just an `Expression` with start and end token),
+  so `ceylon.ast.redhat` learned to convert to/from this new type.
+  See ceylon/ceylon#6247, 593d167.
 - The size of the `ceylon.ast.redhat` CAR file has been drastically reduced.
   See a2fd9d8.
