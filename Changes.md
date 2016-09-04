@@ -10,6 +10,11 @@ Changes from the previous version (1.2.2):
   to `Expression`. Only `SpanOperation` and `MeasureOperation` are not
   permitted as children.
   See #118.
+- The type of `ExtensionOrConstruction.qualifier` has been widened
+  from `BaseType|PackageQualifier|Super?` to `SimpleType|PackageQualifier|Super?`,
+  and the type of `Extension.qualifier` has been widened
+  from `PackageQualifier|Super?` to `PackageQualifier|Super|SimpleType?`.
+  See #117.
 - The `Identifier` conversion from RedHat AST to ceylon.ast did not accept
   identifiers with no token. As the typechecker sometimes adds such
   identifiers to the AST (desugaring), they are now supported.
