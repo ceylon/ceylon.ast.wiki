@@ -1,4 +1,4 @@
-ceylon.ast 1.2.3
+ceylon.ast 1.3.0
 
 Changes from the previous version (1.2.2):
 
