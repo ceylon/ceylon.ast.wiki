@@ -2,6 +2,9 @@ ceylon.ast 1.3.0
 
 Changes from the previous version (1.2.2):
 
+- `ceylon.ast.redhat`’s `compileX` functions have been renamed
+  to `parseX` to better reflect their actual behavior.
+  See #101 and b8f3959.
 - Support for repository types (aka namespaces) has been added.
   `ModuleImport` gained a new optional parameter `repositoryType`
   of type `RepositoryType?` (a new alias for `LIdentifier`).
