@@ -24,6 +24,9 @@ Changes from the previous version (1.2.2):
   and the type of `Extension.qualifier` has been widened
   from `PackageQualifier|Super?` to `PackageQualifier|Super|SimpleType?`.
   See #117.
+- `ImportElements` may now be empty, that is,
+  contain neither regular elements nor a wildcard.
+  See #120.
 - The `Identifier` conversion from RedHat AST to ceylon.ast did not accept
   identifiers with no token. As the typechecker sometimes adds such
   identifiers to the AST (desugaring), they are now supported.
