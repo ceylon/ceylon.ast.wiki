@@ -6,6 +6,14 @@ Changes from the previous version (1.3.0):
   `ceylon.ast` now aims to support all programs accepted by the typechecker,
   including ones that are not covered by the specification.
   See #123.
+- Tuple literal cases are now supported:
+  A `MatchCase`’s `expressions` may now contain `Tuple`s.
+  See #125.
+- Nested imports are now supported:
+  `Body` now has a member `Import[] imports`
+  analogous to the one in `AnyCompilationUnits`.
+  In the subclass constructors, it defaults to `[]`.
+  See #126.
 - Assignment operations can now have any `Expression`
   on the right-hand side, not just `AssigningExpression`s.
   This has always been supported by the typechecker,
