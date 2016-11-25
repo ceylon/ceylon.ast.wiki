@@ -6,6 +6,11 @@ Changes from the previous version (1.3.0):
   `ceylon.ast` now aims to support all programs accepted by the typechecker,
   including ones that are not covered by the specification.
   See #123.
+- Imports no longer distinguish by case:
+  `ImportAlias` and `ImportElement` are now concrete classes,
+  their former `-Type-` and `-FunctionValue-` subclasses
+  have been merged into the superclasses and removed.
+  See #122.
 - Tuple literal cases are now supported:
   A `MatchCase`’s `expressions` may now contain `Tuple`s.
   See #125.
