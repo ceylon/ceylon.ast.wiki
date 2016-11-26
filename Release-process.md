@@ -1,3 +1,83 @@
+Release process for `ceylon.ast` 1.3.1 (based on [`ceylon.formatter` (1.3.1)](https://github.com/ceylon/ceylon.formatter/wiki/Release-process/4de23c68b90337ff145f845b4d90fa02aca62969) and [`ceylon.ast` (1.3.0)](https://github.com/ceylon/ceylon.ast/wiki/Release-process/9869cd8731a07c973393bff4f09d9ce87866c53f).
+
+Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
+
+Start with the reproducible build script from `ceylon.formatter` 1.3.1, and copy over the “declaration section” (variables at the top) from `ceylon.ast` 1.3.0. Update version and timestamp. Add `nodejs` to the installed packages.
+
+Take the `Debian-Jessie-ceylondeps-1.3.1` container from the `ceylon.formatter` release, make sure it’s up to date and install Node in it.
+
+```sh
+sudo machinectl read-only Debian-Jessie-ceylondeps-1.3.1 false
+time sudo systemd-nspawn -M Debian-Jessie-ceylondeps-1.3.1 /bin/sh -c 'apt update && apt upgrade --yes && apt install --yes nodejs'
+sudo machinectl read-only Debian-Jessie-ceylondeps-1.3.1 true
+```
+
+Clone the container into a persistent container for the release.
+
+```sh
+sudo machinectl clone Debian-Jessie-{ceylondeps,ast}-1.3.1
+```
+
+Edit the build script to add an exit just before the “compare checksums” step, and to add a `version-` qualifier to the `git checkout` line, since the real tag hasn’t been created yet. (Don’t forget to push the `version-` branch if you haven’t done it yet.) Run it in the container.
+
+```sh
+time sudo systemd-nspawn -M Debian-Jessie-ast-1.3.1 /bin/bash < build
+```
+
+Enter the container.
+
+```sh
+sudo systemd-nspawn -M Debian-Jessie-ast-1.3.1
+```
+
+Build the documentation.
+
+```sh
+cd /opt/ceylon.ast
+ceylon doc ceylon.ast.{core,create,redhat,samples}
+```
+
+Create a Herd upload. Upload everything with `ceylon copy`.
+
+```sh
+ceylon copy --out https://modules.ceylon-lang.org/uploads/84246/repo/ --user lucaswerkmeister --pass 'XXX' --all ceylon.ast.{core,create,redhat,samples}/1.3.1
+```
+
+Remove the `package.json` files (but watch out for [ceylon/ceylon-herd#271](https://github.com/ceylon/ceylon-herd/issues/271)!).
+
+Verify that the upload contains everything and has no warnings. (For `ceylon.ast`, there are no plugins to worry about.)
+
+Edit the build script to change the repo URL to the upload’s public URL, and remove the exit. Run it in an ephemeral version of the container.
+
+```sh
+time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.1 /bin/bash < build
+```
+Rejoice that it prints four pairs of two identical checksums at the end.
+
+Enter the persistent container again.
+
+```sh
+sudo systemd-nspawn -M Debian-Jessie-ast-1.3.1
+```sh
+
+Run the tests, using the uploaded module.
+
+```sh
+cd /opt/ceylon.ast
+rm -rf modules
+ceylon compile --rep https://modules.ceylon-lang.org/uploads/84246/public/repo/ test.ceylon.ast.{core,create,redhat,samples}
+ceylon test --rep https://modules.ceylon-lang.org/uploads/84246/public/repo/ --rep modules test.ceylon.ast.{core,create,redhat,samples}
+ceylon compile-js --rep https://modules.ceylon-lang.org/uploads/84246/public/repo/ test.ceylon.ast.{core,create}
+ceylon test-js --rep https://modules.ceylon-lang.org/uploads/84246/public/repo/ --rep modules test.ceylon.ast.{core,create}
+ls modules # check that the only folder inside is test, i. e., the ceylon.ast modules really came from the Herd upload
+```
+
+And this is where the release stops for now. On JS, the test module doesn’t compile if the main module has to be loaded for it (i. e., it isn’t being compiled along with the test module). A problem with the `UnioningExpression` type alias, which is the type of `SpreadArgument`’s argument used in `test.ceylon.ast.create::positionalArguments`, and apparently isn’t loaded correctly (`'unknown'`). Have managed to reproduce in a separate Debian container, but not on a dist compiled from the 1.3.1 tag. Further investigation pending (honestly, mostly hoping for ideas from the other guys).
+
+If this really is a bug in the release, what does it mean? I suppose you just can’t use `ceylon.ast` from JS in this release? Sucks, but what can I do to fix it? Just continuing with the release might be a viable option.
+
+---
+
 Release process for `ceylon.ast` 1.3.0 (based on [`ceylon.formatter` (1.3.0)](https://github.com/ceylon/ceylon.formatter/wiki/Release-process/662681e6369c908ce422f4a65f2225d5bcf9ea03) and [`ceylon.ast` (1.2.2)](https://github.com/ceylon/ceylon.ast/wiki/Release-process/537c69e219514bf9cd85f28cab06a51ec07f9c2d).
 
 Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
