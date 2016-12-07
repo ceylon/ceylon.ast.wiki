@@ -58,7 +58,7 @@ Enter the persistent container again.
 
 ```sh
 sudo systemd-nspawn -M Debian-Jessie-ast-1.3.1
-```sh
+```
 
 Run the tests, using the uploaded module.
 
@@ -72,9 +72,29 @@ ceylon test-js --rep https://modules.ceylon-lang.org/uploads/84246/public/repo/ 
 ls modules # check that the only folder inside is test, i. e., the ceylon.ast modules really came from the Herd upload
 ```
 
-And this is where the release stops for now. On JS, the test module doesn’t compile if the main module has to be loaded for it (i. e., it isn’t being compiled along with the test module). A problem with the `UnioningExpression` type alias, which is the type of `SpreadArgument`’s argument used in `test.ceylon.ast.create::positionalArguments`, and apparently isn’t loaded correctly (`'unknown'`). Have managed to reproduce in a separate Debian container, but not on a dist compiled from the 1.3.1 tag. Further investigation pending (honestly, mostly hoping for ideas from the other guys).
+At this point, the release stopped for a while because the tests uncovered ceylon/ceylon#6767. For a while, I didn’t know how to proceed, but John pointed out that as the bug had been present for a few releases, there was no point in delaying the release for it. So I decided to put a note in the CHANGES and proceed.
 
-If this really is a bug in the release, what does it mean? I suppose you just can’t use `ceylon.ast` from JS in this release? Sucks, but what can I do to fix it? Just continuing with the release might be a viable option.
+Repeating: Enter the persistent container again:
+
+```sh
+sudo systemd-nspawn -M Debian-Jessie-ast-1.3.1
+```
+
+Repeating: Run the tests, using the uploaded module.
+
+```sh
+cd /opt/ceylon.ast
+rm -rf modules
+ceylon compile --rep https://modules.ceylon-lang.org/uploads/84246/public/repo/ test.ceylon.ast.{core,create,redhat,samples}
+ceylon test --rep https://modules.ceylon-lang.org/uploads/84246/public/repo/ --rep modules test.ceylon.ast.{core,create,redhat,samples}
+# ceylon compile-js --rep https://modules.ceylon-lang.org/uploads/84246/public/repo/ test.ceylon.ast.{core,create}
+ceylon compile-js ceylon.ast.{core,create,samples} test.ceylon.ast.{core,create}
+rm -rf modules/ceylon
+ceylon test-js --rep https://modules.ceylon-lang.org/uploads/84246/public/repo/ --rep modules test.ceylon.ast.{core,create}
+ls modules # check that the only folder inside is test, i. e., the ceylon.ast modules really came from the Herd upload
+```
+
+Publish the upload.
 
 ---
 
