@@ -124,6 +124,14 @@ Verify one last time that the reproducible build works on a completely fresh Deb
 git show --pretty=format:%m 1.3.1 | sed -n '/#!/,/exit 0/{s/^    //;s/checkout /checkout version-/;p}' | sudo systemd-nspawn --ephemeral -M Debian-Jessie-Base /bin/bash
 ```
 
+Push the tag. Test the ultra-condensed “tweet” version of the reproducible build script:
+
+```sh
+mkdir deb
+sudo debootstrap jessie deb
+git show 1.3.1 | sed -n '/#!/,/exit 0/p' | sudo systemd-nspawn -D deb /bin/bash
+```
+
 ---
 
 Release process for `ceylon.ast` 1.3.0 (based on [`ceylon.formatter` (1.3.0)](https://github.com/ceylon/ceylon.formatter/wiki/Release-process/662681e6369c908ce422f4a65f2225d5bcf9ea03) and [`ceylon.ast` (1.2.2)](https://github.com/ceylon/ceylon.ast/wiki/Release-process/537c69e219514bf9cd85f28cab06a51ec07f9c2d).
