@@ -1,4 +1,4 @@
-ceylon.ast 1.3.1-SNAPSHOT
+ceylon.ast 1.3.1
 
 Changes from the previous version (1.3.0):
 
@@ -16,7 +16,7 @@ Changes from the previous version (1.3.0):
   See #125.
 - Nested imports are now supported:
   `Body` now has a member `Import[] imports`
-  analogous to the one in `AnyCompilationUnits`.
+  analogous to the one in `AnyCompilationUnit`.
   In the subclass constructors, it defaults to `[]`.
   See #126.
 - Assignment operations can now have any `Expression`
