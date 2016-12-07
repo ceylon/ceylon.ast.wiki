@@ -96,6 +96,22 @@ ls modules # check that the only folder inside is test, i. e., the ceylon.ast mo
 
 Publish the upload.
 
+Run the tests again, this time from Herd.
+
+```sh
+rm -rf ~/.ceylon/cache
+ceylon test test.ceylon.ast.{core,create,redhat,samples}
+ceylon test-js test.ceylon.ast.{core,create}
+```
+
+Edit the build script to change the repo URL back to Herd. Run it again:
+
+```sh
+time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.1 /bin/bash < build
+```
+
+Rejoice that the checksums are still identical.
+
 ---
 
 Release process for `ceylon.ast` 1.3.0 (based on [`ceylon.formatter` (1.3.0)](https://github.com/ceylon/ceylon.formatter/wiki/Release-process/662681e6369c908ce422f4a65f2225d5bcf9ea03) and [`ceylon.ast` (1.2.2)](https://github.com/ceylon/ceylon.ast/wiki/Release-process/537c69e219514bf9cd85f28cab06a51ec07f9c2d).
