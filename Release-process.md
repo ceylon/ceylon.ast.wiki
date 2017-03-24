@@ -63,7 +63,7 @@ Build the documentation.
 
 ```bash
 cd /opt/ceylon.ast
-ceylon doc ceylon.ast.{core,create,redhat,samples}
+ceylon doc --source-code ceylon.ast.{core,create,redhat,samples}
 ```
 
 Create a Herd upload. Upload everything with `ceylon copy`.
