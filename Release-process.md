@@ -1,5 +1,36 @@
 Meta release process: put three dashes (`---`) at the very top of this file, then start copying instructions from below as you update and run them. (Try to always update them first in here and then only run code you copy from here in the terminal, not vice versa.) When the release is done, remove the section about the old release.
 
+Release process for `ceylon.ast` 1.3.2 (based on [`ceylon.formatter` (1.3.2)](https://github.com/ceylon/ceylon.formatter/wiki/Release-process/3ca2cb3fe338ff0087fd3057a27a8ebbbaf71047) and [`ceylon.ast` (1.3.1)](https://github.com/ceylon/ceylon.ast/wiki/Release-process/819b147dd7d90e1e53cdc3195934f865b1ba546a)).
+
+Create the `version-1.3.2` branch based on `master`.
+
+```bash
+git checkout -b version-1.3.2
+```
+
+Update the version number.
+
+```bash
+find . -name module.ceylon -exec sed -i 's 1.3.2-SNAPSHOT 1.3.2 g' {} +
+git commit -a -m 'Bump version to 1.3.2'
+```
+
+Add the bootstrap script.
+
+```bash
+ceylon bootstrap
+git add .ceylon/bootstrap ceylonb{,.bat}
+git commit -m 'Add ceylon bootstrap'
+```
+
+Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
+
+Copy the reproducible build script from `ceylon.formatter` 1.3.2 and adapt the “declaration section” (variables at the top). (We can’t copy the declaration section from an older `ceylon.ast` tag because the build script changed.) Add `nodejs` to the installed packages.
+
+Have some dinner. (Remove this line later.)
+
+---
+
 Note: the 1.3.1 release was interrupted for a while because of ceylon/ceylon#6767. Hopefully that will be fixed by the time the next release comes around.
 
 Release process for `ceylon.ast` 1.3.1 (based on [`ceylon.formatter` (1.3.1)](https://github.com/ceylon/ceylon.formatter/wiki/Release-process/4de23c68b90337ff145f845b4d90fa02aca62969) and [`ceylon.ast` (1.3.0)](https://github.com/ceylon/ceylon.ast/wiki/Release-process/9869cd8731a07c973393bff4f09d9ce87866c53f).
