@@ -158,4 +158,6 @@ find -type f | wc -l
 
 Add them all to the GitHub release, in groups of 2 files. (If you upload too many at once, you get an error, and you’ll have to delete them all again one by one. Very annoying.)
 
+Also, create a `1.3.2` folder under `/keybase/public/lucaswerkmeister/ceylon.ast/` and copy the files there.
+
 Publish the GitHub release and tweet about it.
