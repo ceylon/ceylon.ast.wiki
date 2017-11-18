@@ -7,3 +7,6 @@ Changes from the previous version (1.3.2):
   indicating a non-disjoint case
   (syntax `else case` instead of just `case`).
   See #137.
+- A `ModuleSpecifier` has an additional `Classifier`
+  (a new alias for `StringLiteral`).
+  See #135.
