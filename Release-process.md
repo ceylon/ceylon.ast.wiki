@@ -101,95 +101,10 @@ time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.3 /bin/bash
 ```
 Rejoice that it prints four pairs of two identical checksums at the end.
 
----
-
-Release process for `ceylon.ast` 1.3.2 (based on [`ceylon.formatter` (1.3.2)](https://github.com/ceylon/ceylon.formatter/wiki/Release-process/3ca2cb3fe338ff0087fd3057a27a8ebbbaf71047) and [`ceylon.ast` (1.3.1)](https://github.com/ceylon/ceylon.ast/wiki/Release-process/819b147dd7d90e1e53cdc3195934f865b1ba546a)).
-
-Create the `version-1.3.2` branch based on `master`.
-
-```bash
-git checkout -b version-1.3.2
-```
-
-Update the version number.
-
-```bash
-find . -name module.ceylon -exec sed -i 's 1.3.2-SNAPSHOT 1.3.2 g' {} +
-git commit -a -m 'Bump version to 1.3.2'
-```
-
-Add the bootstrap script.
-
-```bash
-ceylon bootstrap
-git add .ceylon/bootstrap ceylonb{,.bat}
-git commit -m 'Add ceylon bootstrap'
-```
-
-Push the `version-` branch.
-
-```bash
-git push -u origin version-1.3.2
-```
-
-Choose a timestamp: `date +%s`, round it a bit, check with `date -d @<rounded timestamp>` that it’s still plausible.
-
-Copy the reproducible build script from `ceylon.formatter` 1.3.2 and adapt the “declaration section” (variables at the top). (We can’t copy the declaration section from an older `ceylon.ast` tag because the build script changed.) Add `nodejs` to the installed packages.
-
-Take the `Debian-Jessie-ceylondeps-1.3.2` container from the `ceylon.formatter` release, make sure it’s up to date and install Node in it.
-
-```bash
-sudo machinectl read-only Debian-Jessie-ceylondeps-1.3.2 false
-time sudo systemd-nspawn -M Debian-Jessie-ceylondeps-1.3.2 /bin/sh -c 'apt update && apt upgrade --yes && apt install --yes nodejs'
-sudo machinectl read-only Debian-Jessie-ceylondeps-1.3.2 true
-```
-
-Clone the container into a persistent container for the release.
-
-```bash
-sudo machinectl clone Debian-Jessie-{ceylondeps,ast}-1.3.2
-```
-
-Edit the build script to add an exit just before the “compare checksums” step, and to add a `version-` qualifier to the `git checkout` line, since the real tag hasn’t been created yet. (Don’t forget to push the `version-` branch if you haven’t done it yet.) Run it in the container.
-
-```bash
-time sudo systemd-nspawn -M Debian-Jessie-ast-1.3.2 /bin/bash < build
-```
-
-Enter the container.
-
-```bash
-sudo systemd-nspawn -M Debian-Jessie-ast-1.3.2
-```
-
-Build the documentation.
-
-```bash
-cd /opt/ceylon.ast
-ceylon doc --source-code ceylon.ast.{core,create,redhat,samples}
-```
-
-Create a Herd upload. Upload everything with `ceylon copy`.
-
-```bash
-ceylon copy --out https://modules.ceylon-lang.org/uploads/91699/repo/ --user lucaswerkmeister --pass 'XXX' --all ceylon.ast.{core,create,redhat,samples}/1.3.2
-```
-
-Remove the `package.json` files (but watch out for [ceylon/ceylon-herd#271](https://github.com/ceylon/ceylon-herd/issues/271)!).
-
-Verify that the upload contains everything and has no warnings. (For `ceylon.ast`, there are no plugins to worry about.)
-
-Edit the build script to change the repo URL to the upload’s public URL, and remove the exit. Run it in an ephemeral version of the container.
-
-```bash
-time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.2 /bin/bash < build
-```
-Rejoice that it prints four pairs of two identical checksums at the end.
-
 Enter the persistent container again.
 
 ```bash
-sudo systemd-nspawn -M Debian-Jessie-ast-1.3.2
+sudo systemd-nspawn -M Debian-Jessie-ast-1.3.3
 ```
 
 Run the tests, using the uploaded module.
@@ -197,10 +112,10 @@ Run the tests, using the uploaded module.
 ```bash
 cd /opt/ceylon.ast
 rm -rf modules
-ceylon compile --rep https://modules.ceylon-lang.org/uploads/91699/public/repo/ test.ceylon.ast.{core,create,redhat,samples}
-ceylon test --rep https://modules.ceylon-lang.org/uploads/91699/public/repo/ --rep modules test.ceylon.ast.{core,create,redhat,samples}
-ceylon compile-js --rep https://modules.ceylon-lang.org/uploads/91699/public/repo/ test.ceylon.ast.{core,create}
-ceylon test-js --rep https://modules.ceylon-lang.org/uploads/91699/public/repo/ --rep modules test.ceylon.ast.{core,create}
+ceylon compile --rep https://modules.ceylon-lang.org/uploads/106556/public/repo/ test.ceylon.ast.{core,create,redhat,samples}
+ceylon test --rep https://modules.ceylon-lang.org/uploads/106556/public/repo/ --rep modules test.ceylon.ast.{core,create,redhat,samples}
+ceylon compile-js --rep https://modules.ceylon-lang.org/uploads/106556/public/repo/ test.ceylon.ast.{core,create}
+ceylon test-js --rep https://modules.ceylon-lang.org/uploads/106556/public/repo/ --rep modules test.ceylon.ast.{core,create}
 ls modules # check that the only folder inside is test, i. e., the ceylon.ast modules really came from the Herd upload
 ```
 
@@ -212,26 +127,45 @@ Run the tests again, this time from Herd.
 rm -rf ~/.ceylon/cache
 ceylon test test.ceylon.ast.{core,create,redhat,samples}
 ceylon test-js test.ceylon.ast.{core,create}
+ls modules # check that the only folder inside is test, i. e., the ceylon.ast modules really came from the Herd upload
 ```
 
-Edit the build script to change the repo URL back to Herd. Run it again:
+Edit the build script to change the repo URL back to Herd.
 
 ```bash
-time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.2 /bin/bash < build
+sed -i 's|/uploads/[[:digit:]]\+/public/repo/|/repo/1|' build
+```
+
+Run it again:
+
+```bash
+time sudo systemd-nspawn --ephemeral -M Debian-Jessie-ceylondeps-1.3.3 /bin/bash < build
 ```
 
 Rejoice that the checksums are still identical.
 
-Remove the `version-` qualifier from the `git checkout` line in the build script. Write and create the tag.
+Remove the `version-` qualifier from the `git checkout` line in the build script.
 
 ```bash
-git tag -s -F CHANGES 1.3.2
+sed -i '/git checkout/ s/version-//' build
 ```
 
-Verify one last time that the reproducible build works on a completely fresh Debian system. Since the tag hasn’t been pushed yet, we re-add the `version-` qualifier in `sed`.
+Write and create the tag.
 
 ```bash
-time git show --pretty=format:%m 1.3.2 | sed -n '/#!/,/exit 0/{s/^    //;s/checkout /checkout version-/;p}' | sudo systemd-nspawn --ephemeral -M Debian-Jessie-Base /bin/bash
+curl https://raw.githubusercontent.com/wiki/ceylon/ceylon.ast/Changes.md >| CHANGES
+[[ $(tail -c1 CHANGES) = "" ]] || printf '\n' >> CHANGES # fix missing newline at the end
+sed -i 's/-SNAPSHOT//' CHANGES
+printf '\n%s' 'The `.car` files for this release have been made reproducible' 'using a fork of Debian’s `strip-nondeterminism` program.' 'The following script, on a fresh Debian Jessie GNU/Linux system,' 'should produce the exact same binary:' '' '' >> CHANGES
+sed 's/^/    /' build >> CHANGES
+
+git tag -s -F CHANGES 1.3.3
+```
+
+Verify one last time that the reproducible build works on a completely fresh Debian system. Since the tag hasn’t been pushed yet, we re-add the `version-` qualifier in `sed`. (We also add the apt-get update.)
+
+```bash
+time { printf 'apt-get update\n'; git show --no-patch --pretty=format:%m 1.3.3 | sed -n '/#!/,/exit 0/{s/^    //;s/checkout /checkout version-/;p}'; } | sudo systemd-nspawn --ephemeral -M Debian-Jessie-Base /bin/bash
 ```
 
 Push the tag. Test the ultra-condensed “tweet” version of the reproducible build script:
@@ -239,7 +173,7 @@ Push the tag. Test the ultra-condensed “tweet” version of the reproducible b
 ```bash
 mkdir deb &&
 sudo debootstrap jessie deb &&
-git show 1.3.2 | sed -n '/#!/,/exit 0/p' | sudo systemd-nspawn -D deb /bin/bash
+git show -s 1.3.3 | sed -n '/#!/,/exit 0/p' | sudo systemd-nspawn -D deb /bin/bash
 ```
 
 Go to the GitHub release page and edit the tag to turn the message into proper Markdown (mostly: undo line breaking).
@@ -250,7 +184,7 @@ Download the release files from Herd:
 cd /tmp
 mkdir ast
 cd ast
-for mod in core create redhat samples; do wget https://modules.ceylon-lang.org/repo/1/ceylon/ast/$mod/1.3.2/ceylon.ast.$mod-1.3.2{.car,.js,-model.js,.src}{,.sha1}; done
+for mod in core create redhat samples; do wget https://modules.ceylon-lang.org/repo/1/ceylon/ast/$mod/1.3.3/ceylon.ast.$mod-1.3.3{.car,.js,-model.js,.src}{,.sha1}; done
 ```
 
 Verify that you have 28 files:
@@ -261,6 +195,6 @@ find -type f | wc -l
 
 Add them all to the GitHub release, in groups of 2 files. (If you upload too many at once, you get an error, and you’ll have to delete them all again one by one. Very annoying.)
 
-Also, create a `1.3.2` folder under `/keybase/public/lucaswerkmeister/ceylon.ast/` and copy the files there.
+Also, create a `1.3.3` folder under `/keybase/public/lucaswerkmeister/ceylon.ast/` and copy the files there.
 
 Publish the GitHub release and tweet about it.
