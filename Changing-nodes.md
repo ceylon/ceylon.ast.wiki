@@ -5,6 +5,7 @@ When doing any changes to a node type (add children, replace children, add flags
   * examples (add one)
   * initializer arguments
   * `shared` members (corresponding to initializer arguments)
+  * `children`
   * `equals`
   * `hash`
   * `copy`
